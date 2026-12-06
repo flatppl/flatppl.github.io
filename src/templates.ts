@@ -6,7 +6,11 @@ function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-export function renderShell(page: Page, header: string, footer: string): string {
+function fill(template: string, values: Record<string, string>): string {
+  return Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{{${name}}}`, value), template);
+}
+
+export function renderShell(page: Page, header: string, footer: string, headMeta: string): string {
   const title = page.url === "/" ? "FlatPPL" : `${page.title} · FlatPPL`;
   const productHeader = header.replace('data-fp-nav="site"', 'data-fp-nav="site" aria-current="page"');
   // Headings come from our Markdown renderer, which escapes raw HTML.
@@ -24,12 +28,12 @@ export function renderShell(page: Page, header: string, footer: string): string 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
-<meta name="description" content="${escapeHtml(page.description)}">
-<meta property="og:type" content="website">
-<meta property="og:title" content="${escapeHtml(page.title)}">
-<meta property="og:description" content="${escapeHtml(page.description)}">
-<meta property="og:url" content="${ORIGIN}${page.url}">
-<link rel="canonical" href="${ORIGIN}${page.url}">
+${fill(headMeta, {
+    title: escapeHtml(page.title),
+    description: escapeHtml(page.description),
+    url: escapeHtml(`${ORIGIN}${page.url}`),
+    image: `${ORIGIN}/theme/assets/og-image.png`,
+  }).trim()}
 <link rel="icon shortcut" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon-16x16.png" type="image/png" sizes="16x16">
 <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
@@ -57,4 +61,11 @@ ${footer}
 </body>
 </html>
 `;
+}
+
+/** The shared 404 page; GitHub Pages serves it at any depth, so its theme links are root-relative. */
+export function renderNotFound(template: string, header: string, footer: string): string {
+  return fill(template, { active: "site", theme: "/theme" })
+    .replace("<!-- flatppl-theme:header -->", header.trim())
+    .replace("<!-- flatppl-theme:footer -->", footer.trim());
 }
