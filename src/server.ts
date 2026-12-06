@@ -12,6 +12,9 @@ export function serveDirectory(root: string, port: number): ReturnType<typeof Bu
       if (target !== base && !target.startsWith(base + sep)) return new Response("Forbidden", { status: 403 });
       const file = Bun.file(target);
       if (await file.exists()) return new Response(file);
+      // Match GitHub Pages, which serves the root 404.html for every missing URL.
+      const notFound = Bun.file(resolve(base, "404.html"));
+      if (await notFound.exists()) return new Response(notFound, { status: 404 });
       return new Response("Not found", { status: 404 });
     },
   });

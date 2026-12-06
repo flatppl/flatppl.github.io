@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { readContent } from "./content.ts";
 import { createRenderer } from "./render.ts";
 import { syntaxCss } from "./syntax.ts";
-import { renderShell } from "./templates.ts";
+import { renderNotFound, renderShell } from "./templates.ts";
 import { verifyTheme } from "./verify-theme.ts";
 
 const OUT = "build";
@@ -20,10 +20,9 @@ export async function build(): Promise<void> {
 
   const pages = await readContent();
   const render = createRenderer();
-  const [header, footer] = await Promise.all([
-    Bun.file(join(THEME, "header.html")).text(),
-    Bun.file(join(THEME, "footer.html")).text(),
-  ]);
+  const [header, footer, headMeta, notFound] = await Promise.all(
+    ["header.html", "footer.html", "head-meta.html", "404.html"].map((file) => Bun.file(join(THEME, file)).text()),
+  );
   for (const page of pages) page.html = render(page.markdown);
 
   await rm(TMP, { recursive: true, force: true });
@@ -46,8 +45,9 @@ export async function build(): Promise<void> {
   for (const page of pages) {
     const path = outputPath(page.url);
     await mkdir(dirname(path), { recursive: true });
-    await Bun.write(path, renderShell(page, header, footer));
+    await Bun.write(path, renderShell(page, header!, footer!, headMeta!));
   }
+  await Bun.write(join(TMP, "404.html"), renderNotFound(notFound!, header!, footer!));
 
   const sitemap = pages.map((page) => `  <url><loc>https://flatppl.org${page.url}</loc></url>`).join("\n");
   await Bun.write(join(TMP, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap}\n</urlset>\n`);

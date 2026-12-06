@@ -5,7 +5,7 @@ import { readManifest, verifyTheme } from "./verify-theme.ts";
 const REPOSITORY = "https://github.com/flatppl/flatppl-theme";
 
 /** The theme release this site is built against; FLATPPL_THEME_REF overrides it to try a candidate. */
-export const THEME_REF = "v0.1.12";
+export const THEME_REF = "v0.1.13";
 
 const ROOT = resolve(import.meta.dir, "..");
 const DROP = join(ROOT, "vendor", "flatppl-theme");
@@ -20,6 +20,7 @@ const HINT =
 
 /** Source files a theme checkout provides, mirroring REQUIRED_FILES in the theme's scripts/bundle.ts. */
 export const THEME_FILES = [
+  "404.html",
   "assets/android-chrome-192x192.png",
   "assets/android-chrome-512x512.png",
   "assets/apple-touch-icon.png",
@@ -28,10 +29,12 @@ export const THEME_FILES = [
   "assets/favicon.ico",
   "assets/logo-original.png",
   "assets/logo.svg",
+  "assets/og-image.png",
   "assets/site.webmanifest",
   "assets/wordmark.svg",
   "components.css",
   "footer.html",
+  "head-meta.html",
   "header.html",
   "LICENSE.md",
   "LICENSES/CC-BY-4.0.txt",
